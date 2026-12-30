@@ -46,3 +46,17 @@ jobs:
           path: _site
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # Tells ross_hooks how it went. Without the key it does nothing, and it never fails the workflow.
+  report:
+    if: ${{ !cancelled() }}
+    needs: [deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - uses: rossmelabasto/ross_hooks/actions/publish@425df7362f2667c6850f815722d16322b4bf72cf
+        with:
+          api-url: ${{ vars.ROSS_HOOKS_URL }}
+          api-key: ${{ secrets.ROSS_HOOKS_KEY }}
+          type: ${{ contains(needs.*.result, 'failure') && 'deploy.failed' || 'deploy.succeeded' }}
